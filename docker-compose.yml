@@ -1,0 +1,32 @@
+services:
+  wechat-desktop:
+    build: ./wechat-desktop
+    container_name: wechat-desktop
+    restart: unless-stopped
+    shm_size: "512m"
+    expose:
+      - "18400"
+      - "6080"
+    volumes:
+      - ./soul/wechat_data:/root/.xwechat
+      - ./soul/wechat_files:/root/xwechat_files
+      - ./soul/workspace:/shared_workspace:ro
+    environment:
+      - TZ=Asia/Shanghai
+
+  digital-friend:
+    build: .
+    container_name: digital-friend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./soul:/app/soul
+      - ./preferences:/app/preferences
+      - ./native_history:/app/native_history:ro
+    environment:
+      - TZ=Asia/Shanghai
+      - WECHAT_DAEMON_URL=http://wechat-desktop:18400
+      - WECHAT_NOVNC_URL=http://wechat-desktop:6080
+    depends_on:
+      - wechat-desktop
